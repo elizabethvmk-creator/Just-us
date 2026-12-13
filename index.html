@@ -1,67 +1,105 @@
-
 <!DOCTYPE html>
 <html lang="el">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#211522">
-<title>Just Us ❤️</title>
+<title>Νίκος & Ελίνα ❤️</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;min-height:100vh;
-  font-family:Arial,sans-serif;
-  background:linear-gradient(145deg,#211522,#512b49);
-  color:white;text-align:center;padding:35px 18px;
-}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:linear-gradient(145deg,#211522,#512b49);color:white;text-align:center;padding:35px 18px}
 main{max-width:430px;margin:auto}
 h1{font-size:38px;margin:35px 0 8px}
 .subtitle{color:#e8cddd;margin-bottom:35px}
-.card{
-  background:#ffffff12;border:1px solid #ffffff30;
-  border-radius:20px;padding:20px;margin:14px 0;
-  font-size:19px;cursor:pointer;
-}
-.card:active{background:#ffffff30}
-button{
-  background:#f3b4d2;color:#321b2c;
-  border:0;border-radius:30px;padding:15px 28px;
-  font-size:17px;font-weight:bold;margin-top:20px;
-}
+.card{background:#ffffff12;border:1px solid #ffffff30;border-radius:20px;padding:20px;margin:14px 0;font-size:19px;cursor:pointer}
+button{background:#f3b4d2;color:#321b2c;border:0;border-radius:30px;padding:15px 28px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer}
+input{width:100%;padding:14px;border-radius:12px;border:0;margin:8px 0;font-size:16px}
 #message{margin-top:24px;color:#ffd9e9;min-height:28px}
 footer{margin-top:65px;color:#cbb6c7;font-size:13px}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <main>
-  <h1>Just Us ❤️</h1>
-  <div class="subtitle">Ένας μικρός κόσμος μόνο για τους δυο μας.</div>
+<h1>Νίκος & Ελίνα ❤️</h1>
+<div class="subtitle">Ένας μικρός κόσμος μόνο για τους δυο μας.</div>
 
-  <h2>Τί θέλεις να πεις στον Νίκο/ Τί θέλεις να πεις στην Ελίνα;</h2>
+<section id="login">
+<h2>Η ιδιωτική μας γωνιά</h2>
+<input id="email" type="email" placeholder="Το email σου">
+<input id="password" type="password" placeholder="Κωδικός πρόσβασης">
+<button onclick="register()">Δημιουργία λογαριασμού</button>
+<button onclick="login()">Σύνδεση</button>
+</section>
 
-  <div class="card" onclick="choose('🔥 Σε θέλω!')">🔥 Σε θέλω!</div>
-  <div class="card" onclick="choose('😘 Έλα κοντά!')">😘 Έλα κοντά!</div>
-  <div class="card" onclick="choose('😈 Έχω σχέδια...')">😈 Έχω σχέδια...</div>
-  <div class="card" onclick="choose('❤️ Θέλω αγκαλιά')">❤️ Θέλω αγκαλιά</div>
+<section id="app" class="hidden">
+<h2 id="welcome"></h2>
+<h3>Τι θέλεις να πεις;</h3>
+<div class="card" onclick="choose('🔥 Σε θέλω!')">🔥 Σε θέλω!</div>
+<div class="card" onclick="choose('😘 Έλα κοντά!')">😘 Έλα κοντά!</div>
+<div class="card" onclick="choose('😈 Έχω σχέδια...')">😈 Έχω σχέδια...</div>
+<div class="card" onclick="choose('❤️ Θέλω αγκαλιά!')">❤️ Θέλω αγκαλιά!</div>
+<button onclick="send()">Στείλε το σήμα ❤️</button>
+<button onclick="logout()">Αποσύνδεση</button>
+</section>
 
-  <button onclick="send()">Στείλε το σήμα ❤️</button>
-  <div id="message"></div>
-
-  <footer>Just Us · Μόνο εμείς ❤️</footer>
+<div id="message"></div>
+<footer>Μόνο εμείς ❤️</footer>
 </main>
+
 <script>
+const SUPABASE_URL = "https://oaxflwbfnukzmjyoljav.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dKcuyPLOgvy3nQLCfLcnNw_byXtICeT";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let selected = "";
+
+function msg(t){
+ document.getElementById("message").textContent=t;
+}
+
+async function register(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const {error}=await db.auth.signUp({email,password});
+ if(error) return msg(error.message);
+ msg("Έλεγξε το email σου για επιβεβαίωση ❤️");
+}
+
+async function login(){
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error) return msg(error.message);
+ await checkUser();
+}
+
+async function checkUser(){
+ const {data}=await db.auth.getUser();
+ if(data.user){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("welcome").textContent="Καλώς ήρθες ❤️";
+ }
+}
+
 function choose(value){
-  selected = value;
-  document.getElementById("message").textContent =
-    "Επέλεξες: " + value;
+ selected=value;
+ msg("Επέλεξες: "+value);
 }
-function send(){
-  document.getElementById("message").textContent =
-    selected ? "Τέλεια επιλογή! ❤️ Θα συνδέσουμε σύντομα την αποστολή." :
-    "Διάλεξε πρώτα το σήμα σου ❤️";
+
+async function send(){
+ if(!selected) return msg("Διάλεξε πρώτα ένα σήμα ❤️");
+ msg("Η σύνδεση ολοκληρώθηκε. Θα ενεργοποιήσουμε την αποστολή στο επόμενο βήμα ❤️");
 }
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+checkUser();
 </script>
 </body>
 </html>
-<!-- refresh Pages deployment -->
