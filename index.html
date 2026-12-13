@@ -94,7 +94,26 @@ function choose(value){
 
 async function send(){
  if(!selected) return msg("Διάλεξε πρώτα ένα σήμα ❤️");
- msg("Η σύνδεση ολοκληρώθηκε. Θα ενεργοποιήσουμε την αποστολή στο επόμενο βήμα ❤️");
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError || !user) return msg("Χρειάζεται να συνδεθείς ξανά.");
+
+ const partnerId = user.id === ELINA_ID ? NIKOS_ID :
+                   user.id === NIKOS_ID ? ELINA_ID : null;
+
+ if(!partnerId) return msg("Δεν αναγνωρίζεται ο λογαριασμός.");
+
+ const {error}=await db.from("signals").insert({
+  sender_id:user.id,
+  recipient_id:partnerId,
+  sender:user.id === ELINA_ID ? "Ελίνα" : "Νίκος",
+  message:selected
+ });
+
+ if(error) return msg("Δεν στάλθηκε: "+error.message);
+
+ msg("Το σήμα στάλθηκε ❤️");
+ selected="";
 }
 
 async function logout(){
