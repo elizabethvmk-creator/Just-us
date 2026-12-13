@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#211522">
+<title>Just Us ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(145deg,#211522,#512b49);
+  color:white;text-align:center;padding:35px 18px;
+}
+main{max-width:430px;margin:auto}
+h1{font-size:38px;margin:35px 0 8px}
+.subtitle{color:#e8cddd;margin-bottom:35px}
+.card{
+  background:#ffffff12;border:1px solid #ffffff30;
+  border-radius:20px;padding:20px;margin:14px 0;
+  font-size:19px;cursor:pointer;
+}
+.card:active{background:#ffffff30}
+button{
+  background:#f3b4d2;color:#321b2c;
+  border:0;border-radius:30px;padding:15px 28px;
+  font-size:17px;font-weight:bold;margin-top:20px;
+}
+#message{margin-top:24px;color:#ffd9e9;min-height:28px}
+footer{margin-top:65px;color:#cbb6c7;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Just Us ❤️</h1>
+  <div class="subtitle">Ένας μικρός κόσμος μόνο για τους δυο μας.</div>
+
+  <h2>Τι θέλεις να του πεις;</h2>
+
+  <div class="card" onclick="choose('🔥 Σε θέλω!')">🔥 Σε θέλω!</div>
+  <div class="card" onclick="choose('😘 Έλα κοντά!')">😘 Έλα κοντά!</div>
+  <div class="card" onclick="choose('😈 Έχω σχέδια...')">😈 Έχω σχέδια...</div>
+  <div class="card" onclick="choose('❤️ Θέλω αγκαλιά')">❤️ Θέλω αγκαλιά</div>
+
+  <button onclick="send()">Στείλε το σήμα ❤️</button>
+  <div id="message"></div>
+
+  <footer>Just Us · Μόνο εμείς ❤️</footer>
+</main>
+<script>
+let selected = "";
+function choose(value){
+  selected = value;
+  document.getElementById("message").textContent =
+    "Επέλεξες: " + value;
+}
+function send(){
+  document.getElementById("message").textContent =
+    selected ? "Τέλεια επιλογή! ❤️ Θα συνδέσουμε σύντομα την αποστολή." :
+    "Διάλεξε πρώτα το σήμα σου ❤️";
+}
+</script>
+</body>
+</html>
